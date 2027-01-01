@@ -1,13 +1,14 @@
-<img src="assets/banner.svg" width="100%" alt="Youssef Ahmed, software developer">
+<img src="assets/banner.svg" width="100%" alt="A rider on a red futuristic motorbike in a tunnel">
 
-<img src="assets/tactics.svg" width="32%" align="right" alt="Tactics board with a 4-3-3 formation">
+<img src="assets/mecha.svg" width="32%" align="right" alt="Bust of an armoured robot">
 
 ### About me
 
-- Computers and Information Technology student at **Future University in Egypt**
+- **Youssef Ahmed**, Computers and Information Technology student at **Future University in Egypt**
 - I build web apps, machine learning projects and desktop software
 - My main project, **[Touchline](https://github.com/Youssef-Ahmed29/Touchline)**, turns live football data into tables, profiles and comparisons
-- A football fan, which explains most of this page
+
+<img src="assets/hexes.svg" width="50%" alt="">
 
 <br clear="both">
 
@@ -24,8 +25,10 @@
 <a href="https://github.com/Youssef-Ahmed29/Hotel_Management_System"><img src="assets/hotel-management.svg" width="49%" alt="Hotel Management System: desktop app for guests and staff"></a>
 </p>
 
+<img src="https://raw.githubusercontent.com/Youssef-Ahmed29/Youssef-Ahmed29/stats/monitor.svg" width="100%" alt="Activity monitor: contributions and pull requests">
+
 ### GitHub stats
 
 <img src="https://raw.githubusercontent.com/Youssef-Ahmed29/Youssef-Ahmed29/stats/stats.svg" width="100%" alt="Activity, languages and contribution streaks">
 
-<img src="https://raw.githubusercontent.com/Youssef-Ahmed29/Youssef-Ahmed29/stats/scoreboard.svg" width="100%" alt="Contributions per week and in the last year">
+<img src="https://raw.githubusercontent.com/Youssef-Ahmed29/Youssef-Ahmed29/stats/clock.svg" width="100%" alt="Time of the last update, current streak and active days">

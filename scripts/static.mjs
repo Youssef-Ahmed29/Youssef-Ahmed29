@@ -27,7 +27,7 @@ ${text(420, 146, "</>", { size: 26, fill: "#1a1a1a", anchor: "middle", font: MON
 </g>`));
 
 // Section icons, in a grey that reads on both GitHub themes.
-for (const name of ["person", "code", "chart"]) save(`icon-${name}`, svg(24, 24, name, icon(name, 0, 0, 24, "#8b949e")));
+for (const name of ["person", "code", "repo", "chart"]) save(`icon-${name}`, svg(24, 24, name, icon(name, 0, 0, 24, "#8b949e")));
 
 // Project buttons: one file each, so each can be a link.
 for (const [file, label] of [["touchline", "Touchline"], ["out-of-position", "Out of Position"], ["tiny-compiler", "Tiny Compiler"], ["hotel-management", "Hotel System"]])

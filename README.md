@@ -9,7 +9,7 @@
 
 <h2 align="center"><img src="assets/icon-person.svg" width="20" alt=""> <i>About me</i></h2>
 
-<img src="assets/astronaut.svg" width="30%" align="right" alt="An astronaut drifting in space">
+<img src="assets/astronaut.jpg" width="30%" align="right" alt="An astronaut relaxing in space near the moon">
 
 <p>Hello there! I'm <b><i>Youssef Ahmed</i></b>, a Computers and Information Technology student. I build web apps, machine learning projects and desktop software. My main project is <a href="https://github.com/Youssef-Ahmed29/Touchline">Touchline</a>, a football analytics platform built with Next.js and TypeScript.</p>
 

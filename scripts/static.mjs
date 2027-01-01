@@ -26,28 +26,6 @@ ${text(420, 104, "Welcome to Youssef's GitHub", { size: 30, fill: "#1a1a1a", anc
 ${text(420, 146, "</>", { size: 26, fill: "#1a1a1a", anchor: "middle", font: MONO })}
 </g>`));
 
-// Astronaut drifting in space.
-{
-  const rnd = (i) => Math.abs(Math.sin(i * 127.1) * 43758.5) % 1;
-  const stars = Array.from({ length: 34 }, (_, i) => `<circle cx="${(rnd(i) * 260).toFixed(0)}" cy="${(rnd(i + 60) * 260).toFixed(0)}" r="${(0.5 + rnd(i + 20)).toFixed(1)}" fill="#fff" opacity="${(0.3 + rnd(i + 40) * 0.6).toFixed(2)}"${i % 4 === 0 ? ` class="t" style="animation-delay:-${i % 5}s"` : ""}/>`).join("");
-  const limb = (d, w, c = "#e9e9e9") => `<path d="${d}" stroke="#111" stroke-width="${w + 4}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
-  save("astronaut", svg(260, 260, "An astronaut drifting in space", `
-<style>.f{animation:f 7s ease-in-out infinite;transform-origin:130px 130px}.t{animation:t 3s ease-in-out infinite}@keyframes f{0%,100%{transform:translateY(-6px) rotate(-3deg)}50%{transform:translateY(7px) rotate(5deg)}}@keyframes t{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){.f,.t{animation:none}}</style>
-<rect width="260" height="260" rx="4" fill="#000"/>${stars}
-<g class="f"><g transform="rotate(18 130 130)" stroke-linecap="round" stroke-linejoin="round" fill="none">
-<rect x="98" y="100" width="64" height="58" rx="9" fill="#8a8a8a" stroke="#111" stroke-width="2"/>
-${limb("M112 112L82 126L66 104", 15, "#cfcfcf")}${limb("M118 158L106 188L116 214", 18, "#cfcfcf")}
-${limb("M142 158L160 184L150 212", 18)}
-<path d="M106 102H154Q160 130 154 162H106Q100 130 106 102z" fill="#f2f2f2" stroke="#111" stroke-width="2"/>
-${limb("M150 112L180 104L198 82", 15)}
-<path d="M62 100l-3-7M201 78l5-6" stroke="#9a9a9a" stroke-width="11"/><path d="M106 216h16M141 214h16" stroke="#8a8a8a" stroke-width="11"/>
-<rect x="114" y="122" width="32" height="20" rx="3" fill="#bdbdbd" stroke="#111" stroke-width="1.500"/><circle cx="122" cy="129" r="2.500" fill="#222"/><circle cx="131" cy="129" r="2.500" fill="#666"/><path d="M119 136.500h20" stroke="#444" stroke-width="2"/>
-<path d="M108 152h44" stroke="#a8a8a8" stroke-width="3"/>
-<circle cx="130" cy="78" r="28" fill="#f7f7f7" stroke="#111" stroke-width="2"/>
-<rect x="109" y="62" width="42" height="32" rx="15" fill="#151515" stroke="#9a9a9a" stroke-width="2.500"/><path d="M116 76q2-8 11-9" stroke="#fff" stroke-width="2.500" opacity=".85"/><circle cx="143" cy="85" r="1.800" fill="#fff" opacity=".6"/>
-</g></g>`));
-}
-
 // Section icons, in a grey that reads on both GitHub themes.
 for (const name of ["person", "code", "chart"]) save(`icon-${name}`, svg(24, 24, name, icon(name, 0, 0, 24, "#8b949e")));
 

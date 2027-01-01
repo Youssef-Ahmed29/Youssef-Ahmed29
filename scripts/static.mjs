@@ -1,113 +1,71 @@
 // Draws the fixed artwork: node scripts/static.mjs
 import { writeFileSync } from "node:fs";
-import { C, esc, hexes, panel, svg, text } from "./draw.mjs";
+import { MONO, badge, badgeWidth, icon, svg, text } from "./draw.mjs";
 
 const save = (name, content) => writeFileSync(new URL(`../assets/${name}.svg`, import.meta.url), content);
 
-// Banner: an original futuristic motorbike at speed in a tunnel.
-{
-  const W = 840, H = 210;
-  const poly = (d, fill, extra = "") => `<path d="${d}" fill="${fill}" stroke="#120103" stroke-width="2" stroke-linejoin="round" ${extra}/>`;
-  const limb = (d, w, fill) => `<path d="${d}" fill="none" stroke="#120103" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const wheel = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#0c0102" stroke="#3a070b" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r - 11}" fill="#4a0a0f" stroke="#a5191f" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${r - 19}" fill="#82131a"/>` +
-    [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${x} ${y}l${((r - 12) * Math.cos(i * 1.047 + 0.3)).toFixed(1)} ${((r - 12) * Math.sin(i * 1.047 + 0.3)).toFixed(1)}" stroke="#1d0305" stroke-width="3"/>`).join("") +
-    `<circle cx="${x}" cy="${y}" r="6" fill="#e5242b"/><path d="M${x - r + 4} ${y - 10}A${r - 4} ${r - 4} 0 0 1 ${x - 4} ${y - r + 4}" fill="none" stroke="#e5242b" stroke-width="1.6" opacity=".7"/>`;
-  const rnd = (i) => Math.abs(Math.sin(i * 91.7) * 43758.5) % 1;
-  const streaks = Array.from({ length: 46 }, (_, i) => {
-    const y = i < 20 ? 8 + rnd(i) * 70 : 168 + rnd(i) * 40;
-    return `<rect x="${(rnd(i + 50) * 900 - 120).toFixed(0)}" y="${y.toFixed(0)}" width="${(50 + rnd(i + 9) * 210).toFixed(0)}" height="${(0.8 + rnd(i + 3) * 1.8).toFixed(1)}" fill="${C.red}" opacity="${(0.1 + rnd(i + 7) * 0.35).toFixed(2)}"/>`;
-  }).join("");
-  const ribs = Array.from({ length: 9 }, (_, i) => `<path d="M${i * 112 - 40} 0L${i * 112 + 10} 92" stroke="#1a0305" stroke-width="7"/>`).join("");
-  const lamps = [30, 205, 380, 555, 730].map((x) => `<path d="M${x} 20h104l5 8h-104z" fill="#ff8a80" opacity=".6"/><path d="M${x - 20} 12h144l9 24h-144z" fill="${C.red}" opacity=".14"/>`).join("");
-  save("banner", svg(W, H, "A rider on a red futuristic motorbike speeding through a tunnel", `
+// Banner: a river winding through dark dunes.
+save("banner", svg(840, 330, "Welcome to Youssef's GitHub", `
 <defs>
-<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#1c0406"/><stop offset=".5" stop-color="#4b0a0f"/><stop offset="1" stop-color="#2a0609"/></linearGradient>
-<linearGradient id="road" x2="0" y2="1"><stop stop-color="#5c0d13"/><stop offset="1" stop-color="#150305"/></linearGradient>
-<linearGradient id="paint" x2="0" y2="1"><stop stop-color="#ff5249"/><stop offset=".5" stop-color="#d31f27"/><stop offset="1" stop-color="#7d1118"/></linearGradient>
-<linearGradient id="suit" x2="0" y2="1"><stop stop-color="#c41d25"/><stop offset="1" stop-color="#5a0c11"/></linearGradient>
-<radialGradient id="lamp"><stop stop-color="#ffd0c8"/><stop offset=".18" stop-color="#ff5249" stop-opacity=".85"/><stop offset="1" stop-color="#e5242b" stop-opacity="0"/></radialGradient>
-<linearGradient id="beam" x1="1" x2="0"><stop stop-color="#ff6a5e" stop-opacity=".5"/><stop offset="1" stop-color="#ff6a5e" stop-opacity="0"/></linearGradient>
-<linearGradient id="tail"><stop stop-color="#ff5249" stop-opacity=".95"/><stop offset="1" stop-color="#ff5249" stop-opacity="0"/></linearGradient>
-<radialGradient id="edge" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#0b0102" stop-opacity="0"/><stop offset="1" stop-color="#0b0102" stop-opacity=".85"/></radialGradient>
-<clipPath id="frame"><rect width="${W}" height="${H}" rx="4"/></clipPath>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8d8d8d"/><stop offset=".72" stop-color="#eeeeee"/></linearGradient>
+<linearGradient id="far" x2="0" y2="1"><stop stop-color="#5d5d5d"/><stop offset="1" stop-color="#2b2b2b"/></linearGradient>
+<linearGradient id="mid" x2="0" y2="1"><stop stop-color="#303030"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+<linearGradient id="near" x2="0" y2="1"><stop stop-color="#1b1b1b"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="river" x2="0" y2="1"><stop stop-color="#f2f2f2"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>
+<clipPath id="frame"><rect width="840" height="330" rx="4"/></clipPath>
 </defs>
 <g clip-path="url(#frame)">
-<rect width="${W}" height="130" fill="url(#wall)"/>${ribs}<rect y="92" width="${W}" height="5" fill="#7d1118"/>${lamps}
-<rect y="128" width="${W}" height="82" fill="url(#road)"/><path d="M0 128H${W}" stroke="${C.red}" stroke-width="1.4" opacity=".7"/>
-${[-60, 120, 300, 480, 660].map((x) => `<path d="M${x} 200h110l14-5h-110z" fill="#e5242b" opacity=".55"/>`).join("")}${streaks}
-<path d="M262 104L0 66V168z" fill="url(#beam)"/>
-<ellipse cx="420" cy="186" rx="190" ry="8" fill="#080001" opacity=".8"/>
-<path d="M592 88L840 74V98L590 98z" fill="url(#tail)"/><path d="M582 120L840 124V130L580 128z" fill="url(#tail)" opacity=".45"/>
-${wheel(292, 146, 38)}${wheel(548, 142, 42)}
-${limb("M548 142L470 148", 12, "#8f161c")}${limb("M292 146L350 110", 10, "#b01a20")}
-${poly("M330 146L366 122L474 124L512 148L486 168L356 170z", "#3d080c")}
-<circle cx="412" cy="148" r="15" fill="#1d0305" stroke="#a5191f" stroke-width="3"/><circle cx="412" cy="148" r="6" fill="#a5191f"/><circle cx="452" cy="150" r="12" fill="#1d0305" stroke="#a5191f" stroke-width="2.5"/>
-${poly("M350 164L500 160L530 168L520 175L360 176z", "#8f161c")}
-${poly("M298 86L330 58L350 58L346 88z", "#ff8a80", 'opacity=".5"')}
-${poly("M250 108L296 84L372 84L398 110L360 138L326 124L288 120z", "url(#paint)")}
-${poly("M392 112L450 120L502 108L560 78L598 76L584 98L528 126L472 140L388 138z", "url(#paint)")}
-<path d="M300 94L366 94L380 110M470 128L524 116L572 90" fill="none" stroke="#3d080c" stroke-width="2"/><path d="M262 105L298 89L364 88" fill="none" stroke="#ffb3a8" stroke-width="1.5" opacity=".8"/>
-<path d="M330 104h34l8 8h-36z" fill="#1d0305"/>
-${limb("M470 106L408 104L436 154", 19, "#a81a21")}${limb("M436 158L416 164", 11, "#3d080c")}
-<path d="M398 99L414 94L420 110L404 116z" fill="#ff5249" stroke="#120103" stroke-width="1.5"/>
-${poly("M396 50Q424 42 444 62L492 100Q488 118 466 118L436 108L404 86z", "url(#suit)")}
-<path d="M420 54L470 106M408 70L446 104" stroke="#2a0609" stroke-width="2.5" fill="none"/><path d="M424 47Q438 54 448 64L488 97" stroke="#ff8a80" stroke-width="1.6" fill="none" opacity=".75"/>
-${limb("M408 64L384 92L350 84", 14, "#c41d25")}<circle cx="347" cy="84" r="8" fill="#3d080c" stroke="#120103" stroke-width="2"/>
-${poly("M358 42Q356 18 382 17Q406 18 406 40Q406 56 392 61L366 60z", "url(#paint)")}
-${poly("M357 36L384 33L388 46L362 52z", "#140204")}<path d="M361 39L380 37" stroke="#ffb3a8" stroke-width="2"/><path d="M372 22Q390 18 400 32" fill="none" stroke="#ffb3a8" stroke-width="1.8" opacity=".8"/>
-<circle cx="262" cy="104" r="54" fill="url(#lamp)"/><circle cx="592" cy="86" r="28" fill="url(#lamp)" opacity=".9"/>
-<rect width="${W}" height="${H}" fill="url(#edge)"/>
+<rect width="840" height="330" fill="url(#sky)"/>
+<path d="M0 214C60 196 104 190 152 202S236 222 292 206S392 186 450 204S560 218 622 198S752 178 840 204V330H0z" fill="url(#far)"/>
+<path d="M0 232C90 206 170 212 250 228S380 236 440 226S610 216 690 222S790 214 840 224V330H0z" fill="url(#mid)"/>
+<path d="M432 227C470 231 506 236 496 244C482 254 398 254 384 268C370 284 470 290 482 306C488 316 470 324 452 330H640C650 312 628 296 578 284C528 274 470 272 482 262C500 250 566 248 556 238C548 230 486 227 432 227z" fill="url(#river)"/>
+<path d="M0 262C70 240 150 232 226 244S340 262 392 262C372 274 384 284 430 292C470 300 484 312 440 330H0z" fill="url(#near)"/>
+<path d="M840 242C770 234 700 236 640 246S520 256 484 262C480 270 530 274 580 284C630 296 652 312 642 330H840z" fill="url(#near)"/>
+<path d="M0 262C70 240 150 232 226 244S340 262 392 262M840 242C770 234 700 236 640 246S520 256 484 262" fill="none" stroke="#6a6a6a" stroke-width="1.200"/>
+${text(420, 104, "Welcome to Youssef's GitHub", { size: 30, fill: "#1a1a1a", anchor: "middle", font: MONO })}
+${text(420, 146, "</>", { size: 26, fill: "#1a1a1a", anchor: "middle", font: MONO })}
 </g>`));
-}
 
-// Mecha bust for the About section: an original design, cut out like a stencil.
+// Astronaut drifting in space.
 {
-  const plate = (d, fill = C.red) => `<path d="${d}" fill="${fill}"/>`;
-  save("mecha", svg(300, 250, "Bust of an armoured robot with swept-back blades", `<g stroke="#0d0102" stroke-width="3" stroke-linejoin="round">
-${plate("M178 250L168 222L214 204L248 158L300 140V250z")}${plate("M34 250L74 212L142 220L166 250z")}
-${plate("M142 196L204 176L222 204L172 222z", "#5c0f14")}
-${plate("M150 66L298 4L200 84z")}${plate("M168 80L300 46L208 102z", "#a81a21")}
-${plate("M70 92L92 56L138 36L184 50L212 88L208 122L150 104L78 106z")}
-${plate("M92 56L122 22L150 38L118 66L82 92z", "#ff4a42")}
-${plate("M72 110L150 108L206 126L196 146L150 130L78 126z", "#140204")}
-${plate("M78 130L146 134L166 158L140 190L102 184L82 156z")}
-${plate("M140 192L168 160L198 148L208 172L172 198z", "#c41d25")}
-${plate("M196 104L222 112L228 138L208 156L188 144L184 120z", "#ff4a42")}
-</g>
-<path d="M82 114L142 113L176 122L146 123L84 120z" fill="#ffd0c8"/>
-<g fill="none" stroke="#0d0102" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-<path d="M96 146L132 150M98 158L134 163M104 170L130 174M138 38L146 70L204 92M96 92L140 82L190 108M206 122L212 138M196 228L236 206L262 168M220 250L246 222L300 196M258 250L274 232L300 224M60 236L112 230L132 250M92 216L104 230M160 204L210 186M166 212L216 196"/></g>`));
+  const rnd = (i) => Math.abs(Math.sin(i * 127.1) * 43758.5) % 1;
+  const stars = Array.from({ length: 34 }, (_, i) => `<circle cx="${(rnd(i) * 260).toFixed(0)}" cy="${(rnd(i + 60) * 260).toFixed(0)}" r="${(0.5 + rnd(i + 20)).toFixed(1)}" fill="#fff" opacity="${(0.3 + rnd(i + 40) * 0.6).toFixed(2)}"${i % 4 === 0 ? ` class="t" style="animation-delay:-${i % 5}s"` : ""}/>`).join("");
+  const limb = (d, w, c = "#e9e9e9") => `<path d="${d}" stroke="#111" stroke-width="${w + 4}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
+  save("astronaut", svg(260, 260, "An astronaut drifting in space", `
+<style>.f{animation:f 7s ease-in-out infinite;transform-origin:130px 130px}.t{animation:t 3s ease-in-out infinite}@keyframes f{0%,100%{transform:translateY(-6px) rotate(-3deg)}50%{transform:translateY(7px) rotate(5deg)}}@keyframes t{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){.f,.t{animation:none}}</style>
+<rect width="260" height="260" rx="4" fill="#000"/>${stars}
+<g class="f"><g transform="rotate(18 130 130)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<rect x="98" y="100" width="64" height="58" rx="9" fill="#8a8a8a" stroke="#111" stroke-width="2"/>
+${limb("M112 112L82 126L66 104", 15, "#cfcfcf")}${limb("M118 158L106 188L116 214", 18, "#cfcfcf")}
+${limb("M142 158L160 184L150 212", 18)}
+<path d="M106 102H154Q160 130 154 162H106Q100 130 106 102z" fill="#f2f2f2" stroke="#111" stroke-width="2"/>
+${limb("M150 112L180 104L198 82", 15)}
+<path d="M62 100l-3-7M201 78l5-6" stroke="#9a9a9a" stroke-width="11"/><path d="M106 216h16M141 214h16" stroke="#8a8a8a" stroke-width="11"/>
+<rect x="114" y="122" width="32" height="20" rx="3" fill="#bdbdbd" stroke="#111" stroke-width="1.500"/><circle cx="122" cy="129" r="2.500" fill="#222"/><circle cx="131" cy="129" r="2.500" fill="#666"/><path d="M119 136.500h20" stroke="#444" stroke-width="2"/>
+<path d="M108 152h44" stroke="#a8a8a8" stroke-width="3"/>
+<circle cx="130" cy="78" r="28" fill="#f7f7f7" stroke="#111" stroke-width="2"/>
+<rect x="109" y="62" width="42" height="32" rx="15" fill="#151515" stroke="#9a9a9a" stroke-width="2.500"/><path d="M116 76q2-8 11-9" stroke="#fff" stroke-width="2.500" opacity=".85"/><circle cx="143" cy="85" r="1.800" fill="#fff" opacity=".6"/>
+</g></g>`));
 }
 
-save("hexes", svg(460, 130, "Hexagon pattern", hexes(4, 4, 23, ["###......", "o#+###...", "oo+##o###"])));
+// Section icons, in a grey that reads on both GitHub themes.
+for (const name of ["person", "code", "chart"]) save(`icon-${name}`, svg(24, 24, name, icon(name, 0, 0, 24, "#8b949e")));
 
-// Tools
+// Project buttons: one file each, so each can be a link.
+for (const [file, label] of [["touchline", "Touchline"], ["out-of-position", "Out of Position"], ["tiny-compiler", "Tiny Compiler"], ["hotel-management", "Hotel System"]])
+  save(file, svg(badgeWidth(label), 32, label, badge(0, 0, label)));
+
+// Technologies
 {
   const rows = [
-    ["Languages", ["Python", "Java", "TypeScript", "JavaScript", "SQL"]],
-    ["Web", ["React", "Next.js", "Node.js", "Express", "Tailwind CSS", "HTML", "CSS"]],
-    ["Data and ML", ["scikit-learn", "pandas", "NumPy", "Matplotlib"]],
-    ["Databases", ["SQL Server", "MongoDB"]],
-    ["Desktop", ["Java Swing", "Tkinter", "PyQt5"]],
+    ["Python", "Java", "JavaScript", "TypeScript", "HTML", "CSS", "SQL"],
+    ["React", "Next.js", "Node.js", "Express", "Tailwind CSS"],
+    ["scikit-learn", "pandas", "NumPy", "Matplotlib"],
+    ["SQL Server", "MongoDB", "Java Swing", "Tkinter", "PyQt5"],
   ];
-  const H = 34 + rows.length * 36;
-  save("tools", svg(840, H, "Tools. " + rows.map(([k, v]) => `${k}: ${v.join(", ")}`).join(". "), panel(840, H) + rows.map(([k, v], i) => {
-    const y = 40 + i * 36;
-    const dot = `<tspan fill="${C.red}" dx="10">•</tspan>`;
-    return text(28, y, k, { size: 14, fill: C.mute }) + text(160, y, v.map((s, j) => (j ? `${dot}<tspan dx="10">${esc(s)}</tspan>` : esc(s))).join(""), { size: 15.5, weight: 600 });
-  }).join("")));
-}
-
-// Projects
-const projects = [
-  ["touchline", "Touchline", ["Football analytics on real match data, built to", "work within 100 API requests a day."], "Next.js, TypeScript, Tailwind CSS, Recharts", "Personal project"],
-  ["out-of-position", "Out of Position", ["Predicts a footballer's position from match stats", "and compares six machine learning models."], "Python, scikit-learn, pandas, Tkinter", "Team project"],
-  ["tiny-compiler", "Tiny Compiler", ["A small language compiled in six phases, with a", "desktop app that shows the result of each one."], "Python, PyQt5", "Team project"],
-  ["hotel-management", "Hotel Management System", ["Desktop app for hotel guests and staff, with", "billing, feedback and reports."], "Java Swing, SQL Server, JDBC", "Team project"],
-];
-for (const [file, name, lines, tech, kind] of projects) {
-  save(file, svg(412, 164, `${name}: ${lines.join(" ")} ${tech}. ${kind}`, panel(412, 150) +
-    text(24, 36, name, { size: 19, weight: 700 }) +
-    lines.map((l, i) => text(24, 62 + i * 20, l, { size: 14, fill: "#dccaca" })).join("") +
-    text(24, 111, tech, { size: 13.5, fill: C.hot, weight: 600 }) + text(24, 132, kind, { size: 12.5, fill: C.mute })));
+  const body = rows.map((row, j) => {
+    let x = (840 - row.reduce((n, s) => n + badgeWidth(s) + 7, -7)) / 2;
+    return row.map((s) => { const b = badge(x, j * 40, s); x += badgeWidth(s) + 7; return b; }).join("");
+  }).join("");
+  save("technologies", svg(840, rows.length * 40, `Technologies: ${rows.flat().join(", ")}`, body));
 }

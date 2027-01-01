@@ -1,47 +1,32 @@
 // Shared drawing helpers. No dependencies.
-export const C = { red: "#e5242b", hot: "#ff5a52", mid: "#8f161c", dim: "#4a0d11", panel: "#150305", ink: "#f4eeee", mute: "#b08c8d" };
-const FONT = "'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
+export const C = { bg: "#000000", line: "#3d444d", ink: "#ffffff", soft: "#c9d1d9", mute: "#8b949e" };
+const SANS = "'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
+export const MONO = "'Cascadia Mono',Consolas,'SF Mono',Menlo,'DejaVu Sans Mono',monospace";
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const r1 = (n) => Math.round(n * 10) / 10;
 
 export const svg = (w, h, title, body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}" font-family="${FONT}"><title>${esc(title)}</title>${body}</svg>\n`;
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}" font-family="${SANS}"><title>${esc(title)}</title>${body}</svg>\n`;
 
-export const text = (x, y, value, { size = 14, fill = C.ink, weight = 400, anchor = "start", spacing = 0 } = {}) =>
-  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="${anchor}"${spacing ? ` letter-spacing="${spacing}"` : ""}>${value}</text>`;
+export const text = (x, y, value, { size = 14, fill = C.ink, weight = 400, anchor = "start", spacing = 0, font } = {}) =>
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="${anchor}"${spacing ? ` letter-spacing="${spacing}"` : ""}${font ? ` font-family="${font}"` : ""}>${esc(value)}</text>`;
 
-export const panel = (w, h) =>
-  `<rect width="${w}" height="${h}" rx="3" fill="${C.panel}"/><rect width="3" height="${h}" fill="${C.red}"/>`;
+export const card = (x, y, w, h) => `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="5" fill="${C.bg}" stroke="${C.line}"/>`;
 
-export const hex = (cx, cy, r, attrs) => {
-  const points = Array.from({ length: 6 }, (_, i) => {
-    const a = Math.PI / 6 + (i * Math.PI) / 3;
-    return `${r1(cx + r * Math.cos(a))},${r1(cy + r * Math.sin(a))}`;
-  }).join(" ");
-  return `<polygon points="${points}" ${attrs}/>`;
+export const badgeWidth = (label) => Math.round(label.length * 9.6 + 30);
+export const badge = (x, y, label, h = 32) => {
+  const w = badgeWidth(label);
+  return `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="3" fill="${C.bg}" stroke="${C.line}"/>` +
+    text(x + w / 2 + 0.6, y + h / 2 + 4.5, label.toUpperCase(), { size: 12.5, weight: 700, anchor: "middle", spacing: 1.2 });
 };
 
-/** Rows of hexagons from a sketch: "#" bright, "+" dark, "o" outline, "." gap. Odd rows shift by half a cell. */
-export const hexes = (x, y, r, rows) => rows.map((row, j) => [...row].map((ch, i) => {
-  if (ch === ".") return "";
-  const look = { "#": `fill="${C.red}"`, "+": `fill="${C.red}" fill-opacity=".42"`, o: `fill="none" stroke="${C.red}" stroke-opacity=".35" stroke-width="1.2"` }[ch];
-  return hex(x + r + (i + (j % 2) / 2) * r * 1.8, y + r + j * r * 1.56, r - 0.8, look);
-}).join("")).join("");
-
-/** Seven-segment digits, like a digital clock; a colon is allowed. */
-export function digits(x, y, value, w = 26, h = 48) {
-  const on = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
-  const t = 5, m = h / 2;
-  const H = (yy) => `M${t} ${yy}l${t / 2} ${-t / 2}h${w - 3 * t}l${t / 2} ${t / 2}l${-t / 2} ${t / 2}h${-(w - 3 * t)}z`;
-  const V = (xx, yy) => `M${xx} ${yy}l${t / 2} ${t / 2}v${m - 2 * t}l${-t / 2} ${t / 2}l${-t / 2} ${-t / 2}v${-(m - 2 * t)}z`;
-  const seg = { a: H(t / 2), g: H(m), d: H(h - t / 2), f: V(t / 2, t / 2 + 1), b: V(w - t / 2, t / 2 + 1), e: V(t / 2, m + 1), c: V(w - t / 2, m + 1) };
-  let at = x;
-  return [...value].map((ch) => {
-    if (ch === ":") { at += 15; return [0.3, 0.7].map((k) => `<rect x="${at - 14}" y="${y + h * k - 3}" width="6" height="6" fill="${C.red}"/>`).join(""); }
-    at += w + 9;
-    return `<g transform="translate(${at - w - 9} ${y})">${Object.entries(seg).map(([k, d]) => `<path d="${d}" fill="${on[ch].includes(k) ? C.red : "#2a070a"}"/>`).join("")}</g>`;
-  }).join("");
-}
-
-export const hazard = (id, x, y, w, h) =>
-  `<defs><pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="14" height="8" fill="${C.red}"/></pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#${id})"/>`;
+const shapes = {
+  person: '<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8"/>',
+  code: '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
+  chart: '<path d="M3 3v18h18M7 15l4-5 4 3 5-7"/>',
+  star: '<path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/>',
+  commit: '<circle cx="12" cy="12" r="4"/><path d="M2 12h6M16 12h6"/>',
+  pull: '<circle cx="6" cy="5" r="2.500"/><circle cx="6" cy="19" r="2.500"/><circle cx="18" cy="19" r="2.500"/><path d="M6 7.500v9M18 16.500V9a4 4 0 0 0-4-4h-2"/>',
+  repo: '<path d="M5 3h14v18H7a2 2 0 0 1-2-2zM5 17h14M9 7h6"/>',
+};
+export const icon = (name, x, y, size, stroke = C.ink) =>
+  `<g transform="translate(${x} ${y}) scale(${size / 24})" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes[name]}</g>`;

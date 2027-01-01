@@ -1,7 +1,7 @@
 // Draws the stat panels from public GitHub data: node scripts/stats.mjs <user> <output folder>
 // Any failed request or unexpected page stops the run, so old panels are never replaced by wrong numbers.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { C, digits, esc, hazard, hexes, panel, svg, text } from "./draw.mjs";
+import { C, card, icon, svg, text } from "./draw.mjs";
 
 const [user, out] = process.argv.slice(2);
 if (!user || !out) throw new Error("usage: node scripts/stats.mjs <user> <output folder>");
@@ -22,7 +22,6 @@ const [page, repos, pulls] = await Promise.all([
   get(`${api}/search/issues?q=author:${user}+type:pr&per_page=1`),
 ]);
 const own = repos.filter((r) => !r.fork && r.name !== user);
-const perRepo = await Promise.all(own.map((r) => get(r.languages_url)));
 
 // Contribution calendar: date per cell, count per tooltip.
 const dateOf = new Map();
@@ -38,53 +37,47 @@ days.sort((a, b) => a.date.localeCompare(b.date));
 
 const total = days.reduce((n, d) => n + d.count, 0);
 const active = days.filter((d) => d.count).length;
-let longest = 0, run = 0;
-for (const d of days) { run = d.count ? run + 1 : 0; longest = Math.max(longest, run); }
-let current = 0;
-for (let i = days.length - 1 - (days.at(-1).count ? 0 : 1); i >= 0 && days[i].count; i--) current++; // today may still be empty
+const streak = (end) => { let start = end; while (start >= 0 && days[start].count) start--; return { length: end - start, from: days[start + 1]?.date, to: days[end]?.date }; };
+const current = streak(days.length - (days.at(-1).count ? 1 : 2)); // today may still be empty
+const longest = days.reduce((best, _, i) => { const s = streak(i); return s.length > best.length ? s : best; }, { length: 0 });
 
-const bytes = {};
-for (const langs of perRepo) for (const [k, v] of Object.entries(langs)) bytes[k] = (bytes[k] ?? 0) + v;
-const sum = Object.values(bytes).reduce((a, b) => a + b, 0) || 1;
-const ranked = Object.entries(bytes).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, (v / sum) * 100]);
-const langs = ranked.slice(0, 6);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const nice = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const nice = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 mkdirSync(out, { recursive: true });
 const save = (name, content) => writeFileSync(`${out}/${name}.svg`, content);
+const span = (s) => (s.length ? (s.length === 1 ? nice(s.to) : `${nice(s.from)} - ${nice(s.to)}`) : "No active streak");
 
-// Three stat cards in one image, so they stay aligned on every screen.
+// Totals and streaks, side by side.
 {
-  const rows = [["Public repositories", repos.length], ["Original projects", own.length], ["Pull requests", pulls.total_count], ["Stars earned", own.reduce((n, r) => n + r.stargazers_count, 0)]];
-  const shades = ["#ff5a52", "#e5242b", "#b01a20", "#821318", "#5e1014", "#f2a39c"];
-  const card = (x, w, body) => `<g transform="translate(${x} 0)">${panel(w, 168)}${body}</g>`;
-  let x = 20;
-  const bar = langs.map(([, p], i) => { const w = (p / 100) * 250; const r = `<rect x="${x.toFixed(1)}" y="52" width="${Math.max(0, w - 1.5).toFixed(1)}" height="8" fill="${shades[i]}"/>`; x += w; return r; }).join("");
-  const big = [[total, plural(total, "contribution").replace(/^\S+ /, ""), "in the last year"], [current, "day streak", "current"], [longest, "day streak", "longest, last year"]];
-  save("stats", svg(840, 168, `GitHub stats. ${rows.map((r) => r.join(": ")).join(", ")}. ${plural(total, "contribution")} in the last year, current streak ${plural(current, "day")}, longest ${plural(longest, "day")}. Languages: ${langs.map(([k, p]) => `${k} ${p.toFixed(1)}%`).join(", ")}`,
-    card(0, 258, text(20, 34, "Activity", { size: 18, weight: 700 }) + rows.map(([k, v], i) => text(20, 66 + i * 26, k, { size: 14, fill: "#dccaca" }) + text(238, 66 + i * 26, v, { size: 15, weight: 700, anchor: "end" })).join("")) +
-    card(272, 290, text(20, 34, "Languages", { size: 18, weight: 700 }) + bar + langs.map(([k, p], i) => { const cx = 20 + (i % 2) * 132, y = 88 + Math.floor(i / 2) * 28; return `<rect x="${cx}" y="${y - 9}" width="8" height="8" fill="${shades[i]}"/>` + text(cx + 14, y, esc(k), { size: 13, fill: "#dccaca" }) + text(cx + 120, y, `${p.toFixed(1)}%`, { size: 13, weight: 700, anchor: "end" }); }).join("")) +
-    card(576, 264, big.map(([n, a, b], i) => text(88, 46 + i * 48, n, { size: 28, weight: 800, anchor: "end", fill: i === 1 ? C.red : C.ink }) + text(104, 36 + i * 48, a, { size: 14, weight: 600 }) + text(104, 53 + i * 48, b, { size: 12, fill: C.mute })).join(""))));
+  const H = 196, L = 2 * Math.PI * 38;
+  const rows = [["star", "Total Stars Earned", own.reduce((n, r) => n + r.stargazers_count, 0)], ["commit", "Contributions (last year)", total], ["pull", "Total Pull Requests", pulls.total_count], ["repo", "Public Repositories", repos.length], ["code", "Original Projects", own.length]];
+  const mid = (x, n, label, note) => text(x, 88, n, { size: 30, weight: 700, anchor: "middle" }) + text(x, 120, label, { size: 14, weight: 600, anchor: "middle" }) + text(x, 144, note, { size: 12, fill: C.mute, anchor: "middle" });
+  save("stats", svg(840, H, `GitHub stats. ${rows.map(([, k, v]) => `${k}: ${v}`).join(", ")}. Current streak ${plural(current.length, "day")}, longest streak ${plural(longest.length, "day")}`,
+    card(0, 0, 416, H) + text(22, 36, "Youssef's GitHub Stats", { size: 17, weight: 700 }) +
+    rows.map(([i, k, v], n) => icon(i, 22, 54 + n * 26, 15) + text(48, 67 + n * 26, k, { size: 14, weight: 600 }) + text(268, 67 + n * 26, v, { size: 14, weight: 700, anchor: "end" })).join("") +
+    `<circle cx="344" cy="104" r="38" fill="none" stroke="#2b2b2b" stroke-width="6"/><circle cx="344" cy="104" r="38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${((L * active) / days.length).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 344 104)"/>` +
+    text(344, 113, active, { size: 26, weight: 700, anchor: "middle" }) + text(344, 166, "active days, last year", { size: 12, fill: C.mute, anchor: "middle" }) +
+    card(424, 0, 416, H) + '<path d="M562 34v128M702 34v128" stroke="#3d444d"/>' +
+    mid(493, total, "Contributions", "Last 12 months") + mid(771, longest.length, "Longest Streak", span(longest)) +
+    '<circle cx="632" cy="74" r="36" fill="none" stroke="#fff" stroke-width="5"/><path d="M620 22h24v24h-24z" fill="#000"/><path d="M632 20c2 7 9 9 9 17a9 9 0 0 1-18 0c0-4 2-6 4-8c0 3 1 4 3 5c1-5-1-9 2-14z" fill="#fff"/>' +
+    text(632, 84, current.length, { size: 28, weight: 700, anchor: "middle" }) + text(632, 136, "Current Streak", { size: 14, weight: 700, anchor: "middle" }) + text(632, 160, span(current), { size: 12, fill: C.mute, anchor: "middle" })));
 }
 
-// Activity monitor: hexagons around the headline numbers.
-save("monitor", svg(840, 130, `Activity monitor: ${plural(total, "contribution")} in the last year, ${plural(pulls.total_count, "pull request")}`,
-  hazard("hz1", 0, 2, 34, 122) + hexes(44, 4, 22, ["###o....", "#+###o#.", "###+##o."]) + hexes(606, 4, 22, ["...#+", ".##o#", "#+###"]) +
-  text(480, 48, "ACTIVITY MONITOR", { size: 13, fill: C.red, weight: 700, anchor: "middle", spacing: 1 }) +
-  text(480, 70, plural(total, "contribution").toUpperCase(), { size: 13, fill: C.red, weight: 700, anchor: "middle" }) +
-  text(480, 92, plural(pulls.total_count, "pull request").toUpperCase(), { size: 13, fill: C.red, weight: 700, anchor: "middle" })));
-
-// Clock: the time of the last update, with the streak and active days beside it.
+// Contributions per day over the last 31 days.
 {
-  const now = new Date().toISOString();
-  const alert = (y) => hexes(576, y, 22, ["#"]) + text(598, y + 26, "ACTIVE", { size: 9, weight: 800, fill: "#160304", anchor: "middle" }) + `<path d="M594 ${y + 14}h8l-4-6zM594 ${y + 31}h8l-4 6z" fill="#160304"/>`;
-  const ring = (cx, share, label) => { const L = 2 * Math.PI * 24; return `<circle cx="${cx}" cy="58" r="24" fill="none" stroke="#3a0a0e" stroke-width="9"/><circle cx="${cx}" cy="58" r="24" fill="none" stroke="${C.red}" stroke-width="9" stroke-dasharray="${(L * Math.min(1, share)).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${cx} 58)"/>` + text(cx, 108, label, { size: 11, fill: C.red, weight: 700, anchor: "middle" }); };
-  save("clock", svg(840, 130, `Last updated ${nice(now.slice(0, 10))} at ${now.slice(11, 19)} UTC. Current streak ${plural(current, "day")}, ${plural(active, "active day")} in the last year`,
-    hazard("hz2", 0, 2, 34, 122) + hexes(44, 4, 22, ["#####", "###+#", "##o##"]) +
-    `<rect x="282" y="12" width="286" height="104" fill="#0d0203" stroke="${C.red}" stroke-width="1.5"/>` + digits(308, 28, now.slice(11, 19), 25, 52) +
-    text(294, 106, `LAST SYNC ${nice(now.slice(0, 10)).toUpperCase()}`, { size: 11, fill: C.red, weight: 700 }) + text(556, 106, "UTC", { size: 11, fill: C.red, weight: 700, anchor: "end" }) +
-    [4, 38.3, 72.6].map((y, k) => `<g transform="translate(${k % 2 ? 19.8 : 0} 0)">${alert(y)}</g>`).join("") +
-    ring(694, longest ? current / longest : 0, `STREAK ${current}`) + ring(786, active / 365, `ACTIVE DAYS ${active}`)));
+  const shown = days.slice(-31), W = 840, H = 300, x0 = 58, x1 = 818, y0 = 238, y1 = 62;
+  const most = Math.max(...shown.map((d) => d.count), 1), step = Math.ceil(most / 5), top = Math.ceil(most / step) * step;
+  const X = (i) => +(x0 + ((x1 - x0) * i) / (shown.length - 1)).toFixed(1), Y = (n) => +(y0 - ((y0 - y1) * n) / top).toFixed(1);
+  // Flat tangents at every point: smooth, and never above or below the real values.
+  const curve = shown.map((d, i) => { if (!i) return `M${X(0)} ${Y(d.count)}`; const m = ((X(i - 1) + X(i)) / 2).toFixed(1); return `C${m} ${Y(shown[i - 1].count)} ${m} ${Y(d.count)} ${X(i)} ${Y(d.count)}`; }).join("");
+  const grid = Array.from({ length: top / step + 1 }, (_, i) => i * step).map((n) => `<path d="M${x0} ${Y(n)}H${x1}" stroke="#262b31"/>` + text(x0 - 12, Y(n) + 4, n, { size: 12, fill: C.soft, anchor: "end" })).join("");
+  save("graph", svg(W, H, `Contributions per day, ${nice(shown[0].date)} to ${nice(shown.at(-1).date)}: ${shown.filter((d) => d.count).map((d) => `${nice(d.date)} ${d.count}`).join(", ") || "none"}`,
+    card(0, 0, W, H) + text(W / 2, 34, "Youssef's Contribution Graph", { size: 16, weight: 700, anchor: "middle" }) + grid +
+    shown.map((d, i) => `<path d="M${X(i)} ${y1}V${y0}" stroke="#1b1f24"/>` + text(X(i), y0 + 20, Number(d.date.slice(8)), { size: 11, fill: C.soft, anchor: "middle" })).join("") +
+    `<path d="${curve}V${y0}H${x0}z" fill="#fff" opacity=".1"/><path d="${curve}" fill="none" stroke="#fff" stroke-width="2.500"/>` +
+    shown.map((d, i) => `<circle cx="${X(i)}" cy="${Y(d.count)}" r="3.500" fill="#fff"/>`).join("") +
+    text(W / 2, y0 + 46, `Days, ${nice(shown[0].date)} to ${nice(shown.at(-1).date)}`, { size: 12, fill: C.mute, anchor: "middle" }) +
+    `<g transform="rotate(-90 20 150)">${text(20, 154, "Contributions", { size: 12, fill: C.mute, anchor: "middle" })}</g>`));
 }
-console.log({ total, active, current, longest, repos: repos.length, own: own.length, prs: pulls.total_count, langs: ranked.map(([k, p]) => `${k} ${p.toFixed(1)}`) });
+console.log({ total, active, current, longest, repos: repos.length, prs: pulls.total_count });
